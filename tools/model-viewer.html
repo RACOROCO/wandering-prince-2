@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;height:100%;background:#222}canvas{width:100%;height:100%;display:block}</style><canvas id=c></canvas>
+<script src=../js/gl.js></script><script src=../js/mesh.js></script><script src=../js/avatar.js></script><script src=../js/looks.js></script><script src=../js/anim.js></script><script>
+const MODE='v'; const Q=new URLSearchParams(location.search); let T0=performance.now();
+function env(){ return {sun:[-.52,.62,.42].map((v,i,a)=>v/Math.hypot(...a)),sunC:[1.62,1.36,1.06],sky:[.36,.38,.50],gnd:[.24,.18,.16],fog:[.16,.10,.13],shC:[.88,.86,1.14],hiC:[1.06,1.0,.92],ray:[1,.62,.3],rayK:.0,exp:.92,sat:1.08,ca:[.3,.2,.1],cb:[.4,.3,.2],cr:[.3,.2,.2],cg:[.3,.3,.1]}; }
+function go(){ glInit($('c')); R.env=env(); R.tFace=canvasTex(faceTex(),true,true); const cv=document.createElement('canvas'); cv.width=cv.height=4; R.tAt=canvasTex(cv,false);
+ const ids=(Q.get('ids')||'prince').split(','),cols=+Q.get('cols')||ids.length; const M=ids.map(k=>{ const t=performance.now(); let q; if(k==='skel') q=buildSkel({shield:1,helm:'cap',wR:{t:'sword',l:.6,c:'#a89a86',mt:MT.dsteel}}); else if(k==='skarch') q=buildSkel({helm:'hood',cloth:'#5a4a30',pauld:0,wL:{t:'bow'}}); else if(k==='skcap') q=buildSkel({cap:1,helm:'great',mt:'#6a5e58',wR:{t:'great'}}); else if(k==='boar') q=buildBoar({}); else if(k==='boss') q=buildBoar({boss:1,c:'#3a2a28'}); else q=buildPrince(LOOKS[k]||FOLK[k]); const g=meshGL(q); return {g,ms:performance.now()-t,k,tri:g.n/3}; });
+ console.log(M.map(m=>m.k+':'+m.tri+'/'+m.ms.toFixed(0)+'ms').join(' '));
+ R.cam.pitch=+(Q.get('p')||.5); R.cam.vh=+(Q.get('vh')||2.6); R.cam.y=+(Q.get('y')||.85); const yaw=+(Q.get('yaw')||.45); const rows=Math.ceil(ids.length/cols),sx=+(Q.get('sx')||1.5),sz=+(Q.get('sz')||3.2);
+ window.draw=(t)=>{ const chars=M.map((m,i)=>{ const quad=m.k==='boar'||m.k==='boss'; const ps=new Pose().zero(),c={wt:Q.get('wt')||WT(m.k)}; if(quad) qIdle(ps,t); else { pStance(ps,c); const a=Q.get('act'); if(a) ACT[a](ps,+Q.get('at')||.5); else if(Q.get('run')) pRun(ps,t*9,1,c); else pIdle(ps,t,c); } const W=newW(),B=new Float32Array(NB*12); solve(quad?RIGQ:RIG,ps,W,B,((i%cols)-(cols-1)/2)*sx,0,(Math.floor(i/cols)-(rows-1)/2)*sz,yaw,m.k==='boss'?1:1); return {mesh:m.g,B}; }); R.time=t; R.lights=[]; render({ground:[],stat:[],chars}); };
+ const f=()=>{ draw((performance.now()-T0)/1000); requestAnimationFrame(f); }; f(); window.READY=1; }
+const WT=k=>{ const L=LOOKS[k]||FOLK[k]; if(!L) return 'sword'; const w=L.wR?.t; return !w?'fist':WCARRY[w]===1?'staff':w==='great'?'great':L.wL?'dual':'sword'; };
+go();
+</script>

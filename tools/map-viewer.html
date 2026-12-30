@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset=utf-8><style>html,body{margin:0;height:100%;background:#222}canvas{width:100%;height:100%;display:block}</style><canvas id=c></canvas>
+<script src=../js/gl.js></script><script src=../js/mesh.js></script><script src=../js/avatar.js></script><script src=../js/looks.js></script><script src=../js/anim.js></script><script src=../js/world.js></script><script src=../js/fx.js></script><script>
+const MODE='w'; const Q=new URLSearchParams(location.search);
+glInit($('c')); R.env=ENV_DUSK; R.tFace=canvasTex(faceTex(),true,true); R.tAt=canvasTex(atlas(),true); buildWorld(); console.log('world ms',W0.ms|0,'chunks',W0.stat.length,W0.ground.length,'tri',W0.stat.reduce((a,c)=>a+c.n/3,0)|0,W0.ground.reduce((a,c)=>a+c.n/3,0)|0);
+const g=meshGL(buildPrince(LOOKS.prince)); const [cx,cz]=(Q.get('c')||'0,2').split(',').map(Number); let n=0;
+function f(){ const t=performance.now()/1000; R.time=t; R.cam.x=cx;R.cam.z=cz;R.cam.y=.6;R.cam.vh=+(Q.get('vh')||12.5); const ps=new Pose().zero(); pStance(ps,{wt:'sword'}); pIdle(ps,t,{}); const W=newW(),B=new Float32Array(NB*12); solve(RIG,ps,W,B,cx,0,cz+1.4,.4,1);
+ R.lights=W0.lights.filter(l=>hyp(l.x-cx,l.z-cz)<16).slice(0,6);
+ if(Q.get('fx')&&n%40===0){ const h=0; slash({x:cx,z:cz,d:.5,r:2.2,w:1}); decal('@'+(Q.get('cir')||'royal'),cx+4,cz,2.4,'#ffcf5a',2,{vr:.5}); shock(cx-4,cz,2,'#ff9a40'); burst(cx-4,.3,cz,20,{k:'flame',c:'#ff8a30',sp:3,up:4,s:.5}); beam([cx-5,1,cz+2.5],[cx+5,1,cz+2.5],.5,'#8ad8ff',.8); }
+ fxTick(1/60); const chars=[{mesh:g,B}]; fxChars(chars); render({ground:W0.ground.filter(inView),stat:W0.stat.filter(inView),chars,fx:fxDraw}); n++; if(n===90) console.log('draw',R.stats.draw,'tri',R.stats.tri|0); requestAnimationFrame(f); } f();
+</script>
