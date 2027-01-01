@@ -1,8 +1,8 @@
 // WANDERING PRINCE 2 — data. Names and stories of the classes follow the approved class document v1.0 word for word.
 // Every number below (damage, cooldown, levels, drops) is a TRIAL value: change it here, no code needed.
 'use strict';
-const VER='0.2.0';
-const RULE={adv1:10,adv2:30,cap:60,restMaxH:24,restLv:3,restMinM:10,trialLv:30,skillPow:2,cdMul:.5,boxEvery:3,ultCharge:100}; // class levels 10 / 30 are candidates, not final
+const VER='0.3.0';
+const RULE={adv1:10,adv2:30,cap:60,restMaxH:24,restLv:l=>l<20?3:l<40?2:1,bag:80,restMinM:10,trialLv:30,skillPow:2,cdMul:.5,boxEvery:3,ultCharge:100}; // class levels 10 / 30 are candidates, not final
 const CLS={
  prince:{n:'왕자',tier:0,p:null,s:'잃어버린 왕국으로 돌아가는 길 위에 선 왕자',st:'기본 직업',res:'의지',c:'#ffd27a',ic:'crown',hp:1,atk:1,spd:1,rng:1.55},
  swordsman:{n:'검사',tier:1,p:'prince',s:'신도합일의 경지를 위해 검과의 인연을 택한 왕자',st:'검술·검기',res:'검기',c:'#ffc45a',ic:'sword',hp:1.15,atk:1.08,spd:1,rng:1.8},
@@ -40,18 +40,17 @@ const MOB={
 };
 const CAMPS=[['soldier',31,-14.5,3],['soldier',36,-20.5,3],['boar',40,-13.4,2],['archer',45,-20.2,3],['boar',50.5,-10.8,3],['soldier',54.5,-16.6,3],['archer',59,-20.6,2],['boar',47.5,-26.6,2],['captain',61.4,-13.6,1]];
 const GRADE=[{n:'일반',c:'#c8c0b4',m:1},{n:'희귀',c:'#5ab0ff',m:1.45},{n:'영웅',c:'#c070ff',m:2.1},{n:'전설',c:'#ffb03a',m:3.1}];
-const SLOT={weapon:{n:'무기',ic:'sword',atk:4.2},armor:{n:'갑옷',ic:'shield',hp:30,def:1.5},cape:{n:'망토',ic:'wing',hp:18,crit:1.2},neck:{n:'목걸이',ic:'drop',hp:14,atk:1.1},ring:{n:'반지',ic:'ring',atk:1.6,crit:.8},ear:{n:'귀걸이',ic:'star',atk:1.0,crit:1.4}};
+const SLOT={weapon:{n:'무기',ic:'sword'},armor:{n:'갑옷',ic:'shield'},cape:{n:'망토',ic:'wing'},neck:{n:'목걸이',ic:'drop'},ring:{n:'반지',ic:'ring'},ear:{n:'귀걸이',ic:'star'}};
 const BASE={weapon:['낡은 순례자의 무기','노을 강철 무기','대장의 전장 무기','왕가의 유산 무기'],armor:['누빈 가죽 갑옷','황야 사냥꾼 갑옷','해골 대장의 판금','왕실 근위 갑옷'],cape:['바랜 여행 망토','노을빛 망토','전장의 붉은 망토','왕자의 귀환 망토']};
-const SETS={mane:{n:'붉은 갈기 세트',items:{weapon:'붉은 갈기의 무기',neck:'송곳니 목걸이',ring:'갈기 매듭 반지',ear:'불씨 귀걸이'},b2:'공격력 +10%',b4:'돌진(회피) 뒤 3초 동안 피해 +35%'}};
-const expNeed=l=>Math.round(38*Math.pow(l,1.52)+12);
+const SETS={mane:{n:'붉은 갈기 세트',items:{weapon:'붉은 갈기의 무기',neck:'송곳니 목걸이',ring:'갈기 매듭 반지',ear:'불씨 귀걸이'}}};
 const QUESTS=[
- {id:'q1',by:'priest',n:'돌아온 왕자',t:'마을 밖 해골 병사가 길을 막고 있어요. 돌아오신 걸 모두가 보게 해 주세요.',go:[['kill','soldier',5]],exp:70,gold:60},
- {id:'q2',by:'smith',n:'빈손의 왕자',t:'그 검으로 왕국을 되찾겠다고? 이걸 받아라. 가방을 열어 장비를 착용하고 와라.',go:[['equip',null,1]],exp:60,gold:40,give:['weapon',1]},
- {id:'q3',by:'priest',n:'황야의 소리',t:'밤마다 화살 소리와 울음소리가 들려요. 궁수와 멧돼지를 줄여 주세요.',go:[['kill','archer',4],['kill','boar',4]],exp:210,gold:120},
- {id:'q4',by:'smith',n:'옛 근위대장',t:'해골 대장은 한때 왕실 근위대장이었다. 이제 쉬게 해 다오.',go:[['kill','captain',1]],exp:330,gold:200,give:['armor',2]},
- {id:'q5',by:'priest',n:'다섯 갈래의 길',t:'Lv.10이 되면 당신의 길을 고르세요. 그 힘으로 황야의 폭군, 붉은 갈기를 쓰러뜨려 주세요.',go:[['class',null,1],['kill','boss',1]],exp:600,gold:500,give:['cape',3]},
- {id:'q6',by:'rest',n:'재가 내리는 숲',t:'황야 남쪽 숲에서 밤마다 불티가 날아와. 늑대와 도적 때문에 아무도 못 들어가지. 네가 길을 열어 줄래?',go:[['kill','wolf',6],['kill','bandit',5]],exp:3000,gold:400,give:['weapon',2]},
- {id:'q7',by:'smith',n:'달이 멈춘 폐허',t:'숲 동쪽 폐허의 쇠는 밤하늘 색이 난다더군. Lv.20이 되거든 망령과 석상을 치우고 와라.',go:[['kill','wraith',8],['kill','sentry',4]],exp:7000,gold:900,give:['armor',2]},
- {id:'q8',by:'priest',n:'마지막 고개',t:'폐허 너머 눈 덮인 고개를 지나야 옛 왕국이 보여요. Lv.30의 힘이라면 건널 수 있을 거예요.',go:[['kill','fwolf',8],['kill','icegol',4]],exp:13000,gold:1600,give:['cape',2]},
- {id:'q9',by:'rest',n:'시련의 문',t:'불씨가 셋을 비추고 있어. 거신, 기사, 그리고 겨울. 그중 하나라도 쓰러뜨릴 수 있겠어?',go:[['trial',null,1]],exp:16000,gold:2500,give:['weapon',3]},
+ {id:'q1',by:'priest',n:'돌아온 왕자',t:'마을 밖 해골 병사가 길을 막고 있어요. 돌아오신 걸 모두가 보게 해 주세요.',go:[['kill','soldier',5]],exp:100,gold:60},
+ {id:'q2',by:'smith',n:'빈손의 왕자',t:'그 검으로 왕국을 되찾겠다고? 이걸 받아라. 가방을 열어 장비를 착용하고 와라.',go:[['equip',null,1]],exp:90,gold:40,give:['weapon',1]},
+ {id:'q3',by:'priest',n:'황야의 소리',t:'밤마다 화살 소리와 울음소리가 들려요. 궁수와 멧돼지를 줄여 주세요.',go:[['kill','archer',4],['kill','boar',4]],exp:450,gold:120},
+ {id:'q4',by:'smith',n:'옛 근위대장',t:'해골 대장은 한때 왕실 근위대장이었다. 이제 쉬게 해 다오.',go:[['kill','captain',1]],exp:1400,gold:200,give:['armor',2]},
+ {id:'q5',by:'priest',n:'다섯 갈래의 길',t:'Lv.10이 되면 당신의 길을 고르세요. 그 힘으로 황야의 폭군, 붉은 갈기를 쓰러뜨려 주세요.',go:[['class',null,1],['kill','boss',1]],exp:3500,gold:500,give:['cape',3]},
+ {id:'q6',by:'rest',n:'재가 내리는 숲',t:'황야 남쪽 숲에서 밤마다 불티가 날아와. 늑대와 도적 때문에 아무도 못 들어가지. 네가 길을 열어 줄래?',go:[['kill','wolf',6],['kill','bandit',5]],exp:14000,gold:400,give:['weapon',2]},
+ {id:'q7',by:'smith',n:'달이 멈춘 폐허',t:'숲 동쪽 폐허의 쇠는 밤하늘 색이 난다더군. Lv.20이 되거든 망령과 석상을 치우고 와라.',go:[['kill','wraith',8],['kill','sentry',4]],exp:70000,gold:900,give:['armor',2]},
+ {id:'q8',by:'priest',n:'마지막 고개',t:'폐허 너머 눈 덮인 고개를 지나야 옛 왕국이 보여요. Lv.30의 힘이라면 건널 수 있을 거예요.',go:[['kill','fwolf',8],['kill','icegol',4]],exp:260000,gold:1600,give:['cape',2]},
+ {id:'q9',by:'rest',n:'시련의 문',t:'불씨가 셋을 비추고 있어. 거신, 기사, 그리고 겨울. 그중 하나라도 쓰러뜨릴 수 있겠어?',go:[['trial',null,1]],exp:400000,gold:2500,give:['weapon',3]},
 ];
