@@ -17,7 +17,7 @@ try:
             if r.get('method')=='Runtime.exceptionThrown': errs.append(str(r['params']['exceptionDetails'].get('exception',{}).get('description'))[:300])
             if r.get('id')==i: return r.get('result',{})
     ev=lambda e: call('Runtime.evaluate',expression=e,returnByValue=True)
-    call('Runtime.enable'); call('Page.enable'); call('Page.navigate',url=ROOT.as_uri()+'/index.html?noscale=1')
+    call('Runtime.enable'); call('Page.enable'); call('Page.navigate',url=ROOT.as_uri()+'/index.html?noscale=1&noshow=1&mute=1')
     for _ in range(120):
         if ev('window.READY||0').get('result',{}).get('value'): break
         time.sleep(.25)

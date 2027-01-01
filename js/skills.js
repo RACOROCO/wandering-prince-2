@@ -4,8 +4,8 @@
 'use strict';
 const F2=(h,l)=>[Math.sin(h)*l,Math.cos(h)*l];
 const SK={}; const sk=(cls,key,n,d,ic,cd,act,dur,at,f,o={})=>{ (SK[cls]=SK[cls]||{})[key]={n,d,ic,cd:+(cd*RULE.cdMul).toFixed(2),act,dur,at,f,...o}; };
-const skillOf=(c,k)=>(SK[c]&&SK[c][k])||(CLS[c].p&&SK[CLS[c].p]&&SK[CLS[c].p][k])||null;
-const skCls=(c,k)=>SK[c]&&SK[c][k]?c:CLS[c].p;
+const skillOf=(c,k)=>SK[c]&&SK[c][k]||(CLS[c].p?skillOf(CLS[c].p,k):null);
+const skCls=(c,k)=>SK[c]&&SK[c][k]?c:skCls(CLS[c].p,k);
 const face8=S=>S.h;
 /* ---------- the prince: four skills carried over from Season 1 ---------- */
 const crescent=(S,c,r,sp,dm,o={})=>shot({x:S.x,z:S.z,h:o.h??S.h,sp,l:o.l||.55,r:r*.62,dm,pierce:99,kb:o.kb??1.5,st:o.st,c,draw(p){ slashFrame(p.x,p.y||.75,p.z,p.h,r,c,o.a??1,o.tilt||0); if(Math.random()<.7) part({x:p.x+rnd(-r,r)*.5,y:.4+rnd(.8),z:p.z+rnd(-r,r)*.5,vy:.6,c,k:o.pk||'star',s:.16,l:.35}); }});

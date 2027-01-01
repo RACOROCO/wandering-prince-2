@@ -8,9 +8,15 @@ const TRACKS = [
  {k:'ember',  beat:60/70, lead:'bell',  root:220,    scale:[0,2,3,5,7,8,11],   drone:55,    phr:{durs:[1,1,1.5,2,3],rest:[3,7],orn:0},           ost:{inst:'harp',step:.5,pat:[0,2,4,7,9,7,4,2],oct:-1,v:.04}, drums:'soft'},
  {k:'iron',   beat:60/92, lead:'brass', root:196,    scale:[0,2,3,5,7,8,10],   drone:49,    phr:{durs:[.5,.5,1,1,1.5,2],rest:[1.5,4],orn:.1},     ost:{inst:'bass',step:.5,pat:[0,0,4,0,0,0,3,4],oct:-2,v:.085}, drums:'march'},
  {k:'oasis',  beat:60/64, lead:'flute', root:329.63, scale:[0,1,4,5,7,8,10],   drone:82.41, phr:{durs:[.5,.75,1,1.5,2,3],rest:[2.5,6],orn:.45},   ost:{inst:'oud',step:.5,pat:[0,-1,0,2,1,0,-3,0],oct:-1,v:.055}, drums:'tabla'},
+ // v0.4.0: liberation — fast, rising, drums all the way through. 5 the fallen kingdom, 6 the land of the night sky
+ {k:'release',beat:60/148,lead:'brass', root:220,    scale:[0,2,3,5,7,8,11],   drone:55,    phr:{durs:[1,1,2,2,3,4],rest:[1,2],orn:.15},        ost:{inst:'bass',step:.5,pat:[0,7,0,4,0,7,2,9,-1,6,-1,4,-3,4,-1,6],oct:-2,v:.12,hi:1}, drums:'rush',full:1},
+ {k:'kingdom',beat:60/76, lead:'reed',  root:246.94, scale:[0,2,3,5,7,8,10],   drone:61.74, phr:{durs:[1,1.5,2,2,3],rest:[2.5,6],orn:.12},      ost:{inst:'harp',step:.5,pat:[0,4,7,4,9,7,4,2],oct:-1,v:.036}, drums:'march'},
+ {k:'vesper', beat:60/66, lead:'bell',  root:277.18, scale:[0,2,4,6,7,9,11],   drone:69.3,  phr:{durs:[.75,1,1.5,2,3],rest:[2,5],orn:0},         ost:{inst:'harp',step:.5,pat:[0,4,6,9,11,9,6,4],oct:-1,v:.038}, drums:'soft'},
 ];
 function TR(){ return TRACKS[AUD.track]||TRACKS[0]; }
-function audSetTrack(i){ AUD.track=((i%TRACKS.length)+TRACKS.length)%TRACKS.length; AUD.beat=TR().beat; AUD.phrase=null; AUD.ostI=0;
+// while the liberation lasts its own music stays on; the place's music is remembered and comes back
+function audLib(on){ if(on){ if(AUD.libT==null) AUD.libT=AUD.track; const k=AUD.libT; AUD.libT=null; audSetTrack(4); AUD.libT=k; audSetMood('battle'); } else if(AUD.libT!=null){ const k=AUD.libT; AUD.libT=null; audSetTrack(k); } }
+function audSetTrack(i){ if(AUD.libT!=null){ AUD.libT=i; return; } AUD.track=((i%TRACKS.length)+TRACKS.length)%TRACKS.length; AUD.beat=TR().beat; AUD.phrase=null; AUD.ostI=0;
  if(AUD.ready){ AUD.nextOst=AUD.ctx.currentTime+.4; AUD.nextNote=Math.max(AUD.nextNote,AUD.ctx.currentTime+.6); audSetMood(AUD.mood); } }
 const MODES = {
  title:[0,2,3,5,7,9,10],     // D dorian
@@ -184,13 +190,14 @@ function musicTick(){
  const T=TR();
  if(T.ost){ if(AUD.nextOst<now) AUD.nextOst=now+.05;
   while(AUD.nextOst < now+.35){ const O=T.ost, d=O.pat[AUD.ostI++%O.pat.length], f=freqOf(d,O.oct), v=O.v*(AUD.mood==='battle'?1:.75);
-   if(O.inst==='harp') playPluck(AUD.nextOst,f,v); else if(O.inst==='oud') playOud(AUD.nextOst,f,v); else playBass(AUD.nextOst,f,v);
+   if(O.inst==='harp') playPluck(AUD.nextOst,f,v); else if(O.inst==='oud') playOud(AUD.nextOst,f,v); else { playBass(AUD.nextOst,f,v); if(O.hi&&AUD.ostI%2) playOud(AUD.nextOst,f*4,v*.45); }
    AUD.nextOst += O.step*B; } }
  // battle drums
- const I = AUD.mood==='battle'?AUD.intensity:0;
+ const I = T.full?1:AUD.mood==='battle'?AUD.intensity:0;
  while(AUD.nextDrum < now+.35){
   const step = AUD.drumStep=(AUD.drumStep||0)+1; const s=step%8;
-  if(I>0.05&&T.drums==='soft'){ const t=AUD.nextDrum; if(s===0) playDrum(t,'doum',.4+.3*I); if(s===4) playDrum(t,'tek',.25+.2*I); if(I>.6&&s===6) playDrum(t,'doum',.3); }
+  if(T.drums==='rush'){ const t=AUD.nextDrum; if(s%4===0) playDrum(t,'doum',1); if(s===3||s===6) playDrum(t,'doum',.6); if(s%2===1) playDrum(t,'tek',.55); if(s===2||s===6) playDrum(t,'tek',.8); if(s===7) playDrum(t+B/4,'tek',.5); }
+  else if(I>0.05&&T.drums==='soft'){ const t=AUD.nextDrum; if(s===0) playDrum(t,'doum',.4+.3*I); if(s===4) playDrum(t,'tek',.25+.2*I); if(I>.6&&s===6) playDrum(t,'doum',.3); }
   else if(I>0.05&&T.drums==='march'){ const t=AUD.nextDrum; if(s===0||s===4) playDrum(t,'doum',.6+.4*I); if(s===3) playDrum(t,'doum',.35+.3*I); if(s===2||s===6) playDrum(t,'tek',.45*I+.15); if(I>.5&&s%2===1) playDrum(t,'tek',.3*I); if(I>.8&&s===7) playDrum(t,'doum',.55); }
   else if(I>0.05&&T.drums==='tabla'){ const t=AUD.nextDrum; if(s===0) playDrum(t,'doum',.55+.35*I); if(s===3) playDrum(t,'doum',.35+.25*I); if(s===6) playDrum(t,'doum',.3+.2*I); if(s===2||s===5||s===7) playDrum(t,'tek',.3+.3*I); if(I>.6&&(s===1||s===4)) playDrum(t,'tek',.25*I); }
   else if(I>0.05){

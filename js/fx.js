@@ -1,5 +1,6 @@
 // WANDERING PRINCE 2 — light, sparks, magic circles, blade trails. White shapes on one atlas, coloured when drawn.
 'use strict';
+var CX=null; // the skill being carried out: {k,cls,mx,set,abs}. It travels with delayed actions, shots and dashes, so the target limit holds
 const FXN=['glow','smoke','flame','spark','star','ring','shard','skull','leaf','petal','drop','rune','moon','sword','fist','dagger','bolt','snow','ghost','clock','rock','eye','chain','kick','crack','burst','wing','shield','scythe','orb','hand','crown'];
 const FXI={}; FXN.forEach((k,i)=>FXI[k]=i); const CIR=['royal','stars','clock','grave','flow','element','venom','shadow'];
 let ATC=null;
@@ -69,7 +70,7 @@ function bolt(a,b,c,l=.2,w=.22,jit=.5){ let p=a; const n=7; for(let i=1;i<=n;i++
 const flash=(x,y,z,r,c,i,l=.25)=>FX.l.push({x,y,z,r,c:cA(c),i:i*.6,l,t:0});
 const pillar=(x,z,w,h,c,l=.5,o={})=>beam([x,0,z],[x,h,z],w,c,l,o);
 /* mesh effects */
-const MFX={}; function mfx(k){ if(MFX[k]) return MFX[k]; const m=new MB(); const S=(c,mt,em)=>m.set(c,mt,0,em);
+const MFX={},MFXX={}; function mfx(k){ if(MFX[k]) return MFX[k]; if(MFXX[k]) return MFX[k]=meshGL(MFXX[k]().done()); const m=new MB(); const S=(c,mt,em)=>m.set(c,mt,0,em);
  if(k==='sword'){ S('#ffe9b0',MT.glow,.9); m.blade([[-.10,.10,.0],[-.12,.12,.35],[-.095,.095,1.35],[0,0,1.8,.1]],.035); S('#e8c77a',MT.gold,.3); m.box(0,-.03,0,.46,.08,.10); m.cyl(0,-.25,0,.035,.035,.36,7); m.sph(0,-.46,0,.06); }
  if(k==='dagger'){ S('#d8c8ff',MT.glow,.8); m.blade([[-.05,.05,0],[-.06,.06,.2],[0,0,.55,.1]],.02); m.box(0,-.02,0,.18,.04,.05); m.cyl(0,-.12,0,.02,.02,.18,6); }
  if(k==='meteor'){ S('#4a2a22',MT.stone); const r=srnd(4); const N=Array.from({length:12},()=>{ const a=r()*TAU,b=r()*2-1,c=Math.sqrt(1-b*b); return [Math.cos(a)*c,b,Math.sin(a)*c,.72+r()*.2]; }); const f=p=>{ let q=1; for(const n of N){ const d=p[0]*n[0]+p[1]*n[1]+p[2]*n[2]; if(d*q>n[3]) q=Math.min(q,n[3]/d); } return p.map(v=>v*q); }; m.sph(0,0,0,1,1,1,14,{flat:true,f}); S('#ff7a1a',MT.glow,1); m.sph(0,0,0,.86,.86,.86,12); for(let i=0;i<8;i++){ const n=N[i]; m.push().at(n[0]*.72,n[1]*.72,n[2]*.72); m.sph(0,0,0,.24,.24,.24,6,{flat:true}); m.pop(); } }
@@ -86,9 +87,9 @@ const MFX={}; function mfx(k){ if(MFX[k]) return MFX[k]; const m=new MB(); const
  if(k==='chest'){ S('#7a4a2a',MT.wood); m.box(0,.26,0,.9,.52,.6,{b:.05}); m.push().at(0,.52,0,0,0,1.57); m.cyl(0,0,0,.31,.31,.88,10,{flat:true}); m.pop(); S('#e8c77a',MT.gold); for(const x of [-.36,.36]) m.box(x,.42,0,.10,.92,.66,{b:.03}); m.box(0,.50,.31,.22,.26,.08,{b:.03}); S('#ff5a3a',MT.gem,.7); m.sph(0,.50,.36,.055); }
  return MFX[k]=meshGL(m.done()); }
 // f(e,t01) sets e.x..; draws through the character pass
-function meshfx(k,l,f,o={}){ const e={k,l,t:0,f,x:0,y:0,z:0,rx:0,ry:0,rz:0,s:1,ghost:0,glow:null,tint:null,...o}; FX.m.push(e); return e; }
+function meshfx(k,l,f,o={}){ const e={k,l,t:0,f,x:0,y:0,z:0,rx:0,ry:0,rz:0,s:1,ghost:0,glow:null,tint:null,cx:CX,...o}; FX.m.push(e); return e; }
 
-function fxTick(dt){ for(const L of ['p','d','s','b','l']){ const A=FX[L]; let n=0; for(const q of A){ q.t+=dt; if(q.t<q.l) A[n++]=q; else q.e&&q.e(); } A.length=n; } for(const q of FX.p){ if(q.dr){ const k=Math.exp(-q.dr*dt); q.vx*=k;q.vy*=k;q.vz*=k; } q.vy+=q.g*dt; q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt; if(q.y<.03&&q.g<0){ q.y=.03; q.vy*=-.35; q.vx*=.6;q.vz*=.6; } q.r+=q.vr*dt; if(q.or){ const c=Math.cos(q.or*dt),s=Math.sin(q.or*dt),dx=q.x-q.ox,dz=q.z-q.oz; q.x=q.ox+dx*c-dz*s; q.z=q.oz+dx*s+dz*c; } } let n=0; for(const e of FX.m){ e.t+=dt; if(e.t<e.l){ e.f(e,e.t/e.l,dt); FX.m[n++]=e; } else e.end&&e.end(e); } FX.m.length=n; }
+function fxTick(dt){ for(const L of ['p','d','s','b','l']){ const A=FX[L]; let n=0; for(const q of A){ q.t+=dt; if(q.t<q.l) A[n++]=q; else q.e&&q.e(); } A.length=n; } for(const q of FX.p){ if(q.dr){ const k=Math.exp(-q.dr*dt); q.vx*=k;q.vy*=k;q.vz*=k; } q.vy+=q.g*dt; q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt; if(q.y<.03&&q.g<0){ q.y=.03; q.vy*=-.35; q.vx*=.6;q.vz*=.6; } q.r+=q.vr*dt; if(q.or){ const c=Math.cos(q.or*dt),s=Math.sin(q.or*dt),dx=q.x-q.ox,dz=q.z-q.oz; q.x=q.ox+dx*c-dz*s; q.z=q.oz+dx*s+dz*c; } } let n=0; for(const e of FX.m){ e.t+=dt; if(e.t<e.l){ CX=e.cx; e.f(e,e.t/e.l,dt); CX=null; FX.m[n++]=e; } else if(e.end){ CX=e.cx; e.end(e); CX=null; } } FX.m.length=n; }
 function fxChars(out){ for(const e of FX.m){ if(!e.B){ e.B=new Float32Array(NB*12); for(let i=0;i<NB;i++) e.B.set(AI(),i*12); } aTRS(_t,e.x,e.y,e.z,e.rx,e.ry,e.rz,e.s); e.B.set(_t,0); e.mesh=mfx(e.k); e.noout=e.noo||e.ghost>0; out.push(e); } }
 function fxDraw(){ const r=R.rgt,u=R.up,X=(k,add,h,q=0)=>pack(k/255,add,h,q);
  for(const d of FX.d){ const t=d.t/d.l,a=d.a*(d.fi?Math.min(1,d.t/(d.fi*d.l)):1)*Math.min(1,(1-t)/d.fo),q=lerp(d.r,d.r1,eo(t)),an=d.rot+d.vr*d.t,c=Math.cos(an)*q,s=Math.sin(an)*q,uv=uvOf(d.k),C=cA(d.c); fxQuad([d.x-c-s,d.y,d.z+s-c, d.x+c-s,d.y,d.z-s-c, d.x-c+s,d.y,d.z+s+c, d.x+c+s,d.y,d.z-s+c],[uv[0],uv[3],uv[2],uv[3],uv[0],uv[1],uv[2],uv[1]],pack(C[0],C[1],C[2],a),X(0,d.add,d.h)); }
