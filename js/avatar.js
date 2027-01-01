@@ -136,8 +136,8 @@ const WPN={
  bow(m,k){ m.set(k?.c||'#4a3626',MT.wood); m.push().at(0,0,0,0,1.57,0); m.tube([[-.12,-.46,0],[-.02,-.36,0],[.06,-.18,0],[.05,0,0],[.06,.18,0],[-.02,.36,0],[-.12,.46,0]],[.005,.015,.018,.022,.018,.015,.005],6); m.set('#e8e0d0',MT.plain); m.tube([[-.12,-.46,0],[-.12,.46,0]],[.003,.003],3); m.pop(); },
 };
 const WCARRY={staff:1,grand:1,astral:1,chrono:1,scythe:1,lance:1,bow:2};
-function weapon(m,k,s){ if(!k) return; const b=s>0?BN.wL:BN.wR,r=RIG[b]; m.jw=null; m.ja=b; m.push().at(r[1],r[2],r[3],Math.PI/2,0,0,({dagger:1.25,curve:1.25,saint:1.18,scythe:1.12,staff:1.12,grand:1.12,astral:1.12,chrono:1.12,great:1.12})[k.t]||1.3); const set=m.set.bind(m); m.set=(c,mt,_,em)=>{ m.jw=null; m.ja=b; return set(c,mt,b,em); }; (WPN[k.t]||WPN.sword)(m,k); m.set=set; m.pop(); }
+function weapon(m,k,s){ if(!k) return; const b=s>0?BN.wL:BN.wR,r=RIG[b]; m.jw=null; m.ja=b; m.push().at(r[1],r[2],r[3],Math.PI/2,0,0,({dagger:1.25,curve:1.25,saint:1.18,scythe:1.12,staff:1.12,grand:1.12,astral:1.12,chrono:1.12,great:1.12})[k.t]||1.3); const set=m.set.bind(m); m.set=(c,mt,_,em)=>{ m.jw=null; m.ja=b; return set(c,mt,b,em); }; const v0=m.P.length/3; (WPN[k.t]||WPN.sword)(m,k); if(k.gear) gearWeapon(m,k,v0); m.set=set; m.pop(); }
 
 function buildPrince(L){ const m=new MB(); headMesh(m,L); hair(m,L); torso(m,L); skirt(m,L);
  for(const s of [-1,1]){ const A=L.arm||{}; if(A.bare){ limb(m,s,L.skin||SKIN,MT.skin,A.big?[.092,.080,.066]:[.076,.068,.058]); } else limb(m,s,A.c||L.torso?.c||'#26305a',A.mt||MT.cloth); hand(m,s,L.glove||L.skin||SKIN,L.glove?MT.leather:MT.skin,A.big?.070:.062); if(L.sleeve) sleeve(m,s,L.sleeve); leg(m,s,L); }
- pads(m,L); gaunt(m,L); cape(m,L); scarf(m,L); headgear(m,L); if(L.robeLong) skirt(m,{skirt:L.robeLong}); extras(m,L); L.more&&L.more(m); weapon(m,L.wR,-1); weapon(m,L.wL,1); return m.done(); }
+ pads(m,L); gaunt(m,L); cape(m,L); scarf(m,L); headgear(m,L); if(L.robeLong) skirt(m,{skirt:L.robeLong}); extras(m,L); L.more&&L.more(m); if(L.acc) gearExtras(m,L); weapon(m,L.wR,-1); weapon(m,L.wL,1); return m.done(); }

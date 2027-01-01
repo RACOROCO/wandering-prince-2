@@ -3,7 +3,7 @@
 // f(S): S={x,z,h,tx,tz,t(target),d(damage base)}
 'use strict';
 const F2=(h,l)=>[Math.sin(h)*l,Math.cos(h)*l];
-const SK={}; const sk=(cls,key,n,d,ic,cd,act,dur,at,f,o={})=>{ (SK[cls]=SK[cls]||{})[key]={n,d,ic,cd,act,dur,at,f,...o}; };
+const SK={}; const sk=(cls,key,n,d,ic,cd,act,dur,at,f,o={})=>{ (SK[cls]=SK[cls]||{})[key]={n,d,ic,cd:+(cd*RULE.cdMul).toFixed(2),act,dur,at,f,...o}; };
 const skillOf=(c,k)=>(SK[c]&&SK[c][k])||(CLS[c].p&&SK[CLS[c].p]&&SK[CLS[c].p][k])||null;
 const skCls=(c,k)=>SK[c]&&SK[c][k]?c:CLS[c].p;
 const face8=S=>S.h;
